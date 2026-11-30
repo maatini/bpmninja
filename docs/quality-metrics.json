@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-23T14:00:06.347975+00:00",
+  "updated_at": "2026-11-30T14:54:02.023892+00:00",
   "mutation": {
     "source": "core-mutation-tests",
     "generated_at": "2026-10-23T10:05:06.644343+00:00",
@@ -14,56 +14,56 @@
   },
   "fuzz": {
     "source": "fuzz-testing",
-    "generated_at": "2026-10-24T16:29:39.043457+00:00",
-    "status": "failed",
+    "generated_at": "2026-10-24T05:26:55.742935+00:00",
+    "status": "ok",
     "targets_total": 9,
-    "targets_passed": 0,
-    "targets_failed": 9,
+    "targets_passed": 9,
+    "targets_failed": 0,
     "targets": [
       {
         "target": "fuzz_bpmn_parser",
-        "status": "failed",
-        "generated_at": "2026-10-24T16:29:28.324148+00:00"
+        "status": "ok",
+        "generated_at": "2026-10-24T05:22:02.807837+00:00"
       },
       {
         "target": "fuzz_condition",
-        "status": "failed",
-        "generated_at": "2026-10-24T16:29:28.044992+00:00"
+        "status": "ok",
+        "generated_at": "2026-10-24T05:22:13.557557+00:00"
       },
       {
         "target": "fuzz_cron_expression",
-        "status": "failed",
-        "generated_at": "2026-10-24T16:29:28.233180+00:00"
+        "status": "ok",
+        "generated_at": "2026-10-24T05:26:43.964506+00:00"
       },
       {
         "target": "fuzz_deploy_roundtrip",
-        "status": "failed",
-        "generated_at": "2026-10-24T16:29:28.138082+00:00"
+        "status": "ok",
+        "generated_at": "2026-10-24T05:22:23.119057+00:00"
       },
       {
         "target": "fuzz_history_diff",
-        "status": "failed",
-        "generated_at": "2026-10-24T16:29:28.345966+00:00"
+        "status": "ok",
+        "generated_at": "2026-10-24T05:21:57.072528+00:00"
       },
       {
         "target": "fuzz_iso8601_duration",
-        "status": "failed",
-        "generated_at": "2026-10-24T16:29:28.172913+00:00"
+        "status": "ok",
+        "generated_at": "2026-10-24T05:21:55.825888+00:00"
       },
       {
         "target": "fuzz_rhai_script",
-        "status": "failed",
-        "generated_at": "2026-10-24T16:29:27.869597+00:00"
+        "status": "ok",
+        "generated_at": "2026-10-24T05:21:59.711499+00:00"
       },
       {
         "target": "fuzz_server_payloads",
-        "status": "failed",
-        "generated_at": "2026-10-24T16:28:45.870802+00:00"
+        "status": "ok",
+        "generated_at": "2026-10-24T05:21:44.000517+00:00"
       },
       {
         "target": "fuzz_token_deserialize",
-        "status": "failed",
-        "generated_at": "2026-10-24T16:29:27.987062+00:00"
+        "status": "ok",
+        "generated_at": "2026-10-24T05:21:33.571767+00:00"
       }
     ]
   }
