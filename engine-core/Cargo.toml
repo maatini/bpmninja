@@ -17,7 +17,7 @@ tracing = { workspace = true }
 async-trait = "0.1"
 rhai = { version = "1.25.1", features = ["serde", "sync"] }
 croner = "4"
-metrics = "0.24"
+metrics = "0.25"
 [dev-dependencies]
 criterion = { version = "0.8", features = ["async_tokio"] }
 tokio = { workspace = true, features = ["rt-multi-thread", "macros", "test-util"] }
