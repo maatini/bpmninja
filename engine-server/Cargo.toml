@@ -37,7 +37,7 @@ chrono = { version = "0.4.44", features = ["serde"] }
 # Observability — Prometheus metrics
 # Note: opentelemetry-prometheus is officially discontinued (v0.31).
 # The `metrics` ecosystem is the idiomatic Rust choice for Prometheus export.
-metrics = "0.24"
+metrics = "0.25"
 metrics-exporter-prometheus = { version = "0.18", default-features = false }
 metrics-process = "2.4"
 tokio-stream = { version = "0.1", features = ["sync"] }
