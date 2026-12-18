@@ -80,10 +80,10 @@ graph TD
 
 | Dependency | Version | Used By | Purpose |
 |-----------|---------|---------|---------|
-| tokio | 1.52 | engine-core, engine-server | Async runtime |
+| tokio | 1.54 | engine-core, engine-server | Async runtime |
 | axum | 0.8 | engine-server | HTTP framework |
-| quick-xml | 0.39 | bpmn-parser | XML deserialization |
-| rhai | 1.19 | engine-core | Script evaluation |
+| quick-xml | 0.42 | bpmn-parser | XML deserialization |
+| rhai | 1.27 | engine-core | Script evaluation |
 | dashmap | 6.x | engine-core | Lock-free concurrent maps |
 | async-nats | 0.53 | persistence-nats, engine-server | NATS client |
 | serde / serde_json | 1.0 | all crates | Serialization |

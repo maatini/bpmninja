@@ -14,10 +14,10 @@ BPMNinja is a BPMN 2.0 workflow engine written in Rust — a Camunda-compatible 
 | Async Runtime | Tokio 1.x | full features |
 | Web Framework | Axum 0.8 | REST API, SSE |
 | XML Parser | quick-xml 0.42 + serde | BPMN 2.0 parsing |
-| Scripting | Rhai 1.26 | Execution listeners, script tasks; sandboxed via ops/memory budget/timeout |
-| Persistence | NATS JetStream (async-nats 0.50) | KV stores, Object Store, Streams |
+| Scripting | Rhai 1.27 | Execution listeners, script tasks; sandboxed via ops/memory budget/timeout |
+| Persistence | NATS JetStream (async-nats 0.53) | KV stores, Object Store, Streams |
 | Concurrency | DashMap 6.x | Lock-free wait-state queues |
-| Desktop | Tauri 2.12, React 19, bpmn-js 18 | Tailwind CSS 4 |
+| Desktop | Tauri 2.13, React 19, bpmn-js 18 | Tailwind CSS 4 |
 | External Client | TypeScript, ESM, Node ≥ 18 | Vitest tests |
 | Metrics | metrics-exporter-prometheus | /metrics endpoint |
 | Fuzzing | cargo-fuzz (libFuzzer) | 9 targets, AddressSanitizer |

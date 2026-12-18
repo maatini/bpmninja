@@ -2,6 +2,8 @@
 
 ## Last bulk sync
 
+**2026-11-07 — Dependency-Sync nach Dependabot-Merges:** `async-nats` 0.51 (Rust + `.agent/rules/NATS_MESSAGE_BROKER.md`), `react`/`react-dom` 19.3.1 (inkl. Hinweis auf exakt gleiche Version), Rhai 1.27, Tokio 1.54, quick-xml 0.42, Tauri 2.12 und aktuelle npm-Versionen in `overview.md`, `architecture/dependencies.md` und `modules/desktop-tauri/dependencies.md`; E2E-Zahl auf 52 korrigiert.
+
 **2026-10-24 — Docs drift fix:** graphify commands aligned to `graphify update .`, README test metrics re-counted from the actual test listings, stack versions (Rhai 1.26, async-nats 0.50, quick-xml 0.42, Tauri 2.12), new `docs/env.md`, Nx commands, mutation badge moved to the `metrics` branch.
 
 **2026-07-17 — Production hardening (improvements Phase 0 + partial Phase 1):** Rhai memory budget, upload limits, `REQUIRE_NATS` / readiness, bounded retry queue, NATS restore tests, mutation-metrics parser. Updated `overview.md`, engine-core/server/persistence modules, architecture ADRs/data-flows/components, cross-cutting patterns/tags, `docs/architecture.md`, OpenAPI, README.

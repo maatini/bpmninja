@@ -5,7 +5,7 @@ file_patterns: ["persistence-nats/**"]
 
 # NATS-/Persistenz-Regeln
 
-Technologie ist fest: `async-nats = "0.50"` mit `jetstream`. Lokal läuft `nats-server` über Devbox
+Technologie ist fest: `async-nats = "0.53"` mit `jetstream`. Lokal läuft `nats-server` über Devbox
 oder Compose (`nats://bpmninja:bpmninja@localhost:4222`); unauthentifiziert schlägt gegen diesen Stack fehl.
 
 ## Buckets und Streams (nicht ändern)
