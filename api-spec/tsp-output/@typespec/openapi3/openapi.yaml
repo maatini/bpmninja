@@ -1607,11 +1607,15 @@ components:
         status:
           type: array
           items: {}
+          minItems: 2
+          maxItems: 2
           nullable: true
           description: '[old_status, new_status]'
         current_node:
           type: array
           items: {}
+          minItems: 2
+          maxItems: 2
           nullable: true
           description: '[old_node, new_node]'
         human_readable:
