@@ -4,7 +4,6 @@
 //! persistiert. Es gibt bewusst keine zusätzliche Persistence-Trait-Methode:
 //! die Incident-Liste ist Teil des `ProcessInstance`-Dokuments.
 
-use chrono::Utc;
 use uuid::Uuid;
 
 use super::WorkflowEngine;
@@ -43,7 +42,7 @@ impl WorkflowEngine {
             if incident.resolved_at.is_some() {
                 return Err(EngineError::IncidentAlreadyResolved(incident_id));
             }
-            incident.resolved_at = Some(Utc::now());
+            incident.resolved_at = Some(crate::WorkflowTimestamp::now());
             incident.resolved_by = resolved_by;
             incident.clone()
         };

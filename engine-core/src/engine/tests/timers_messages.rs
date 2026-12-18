@@ -431,7 +431,7 @@ async fn test_non_interrupting_timer_boundary() {
     // Simulate timer firing
     eng.set_timer_expiry(
         timers[0].id,
-        chrono::Utc::now() - chrono::Duration::hours(1),
+        crate::WorkflowTimestamp::now() - crate::SignedDuration::from_hours(1),
     );
 
     eng.process_timers().await.unwrap();
@@ -538,7 +538,10 @@ async fn test_interrupting_timer_boundary_cleanup() {
         .map(|r| r.value().clone())
         .collect::<Vec<_>>();
     let tid = timers[0].id;
-    eng.set_timer_expiry(tid, chrono::Utc::now() - chrono::Duration::hours(1));
+    eng.set_timer_expiry(
+        tid,
+        crate::WorkflowTimestamp::now() - crate::SignedDuration::from_hours(1),
+    );
 
     eng.process_timers().await.unwrap();
 
@@ -1163,14 +1166,17 @@ async fn timer_error_is_isolated_and_timer_rescheduled() {
         .map(|r| r.id)
         .next()
         .expect("timer must be pending");
-    engine.set_timer_expiry(real_tid, chrono::Utc::now() - chrono::Duration::seconds(1));
+    engine.set_timer_expiry(
+        real_tid,
+        crate::WorkflowTimestamp::now() - crate::SignedDuration::from_secs(1),
+    );
 
     let bogus_tid = uuid::Uuid::new_v4();
     engine.restore_timer(crate::runtime::PendingTimer {
         id: bogus_tid,
         instance_id: uuid::Uuid::new_v4(),
         node_id: "missing_timer".into(),
-        expires_at: chrono::Utc::now() - chrono::Duration::seconds(1),
+        expires_at: crate::WorkflowTimestamp::now() - crate::SignedDuration::from_secs(1),
         token_id: uuid::Uuid::new_v4(),
         timer_def: None,
         remaining_repetitions: None,
@@ -1196,7 +1202,7 @@ async fn timer_error_is_isolated_and_timer_rescheduled() {
             .get(&bogus_tid)
             .expect("failed timer must be kept");
         assert!(
-            kept.expires_at > chrono::Utc::now(),
+            kept.expires_at > crate::WorkflowTimestamp::now(),
             "failed timer must be re-scheduled into the future"
         );
         kept.expires_at
@@ -1249,7 +1255,10 @@ async fn failed_timer_stays_persisted() {
             .expect("instance must exist");
         inst_arc.write().await.tokens.clear();
     }
-    engine.set_timer_expiry(tid, chrono::Utc::now() - chrono::Duration::seconds(1));
+    engine.set_timer_expiry(
+        tid,
+        crate::WorkflowTimestamp::now() - crate::SignedDuration::from_secs(1),
+    );
 
     let processed = engine.process_timers().await.unwrap();
     assert_eq!(processed, 1);
@@ -1268,7 +1277,7 @@ async fn failed_timer_stays_persisted() {
         .find(|t| t.id == tid)
         .expect("failed timer must stay persisted");
     assert!(
-        persisted.expires_at > chrono::Utc::now(),
+        persisted.expires_at > crate::WorkflowTimestamp::now(),
         "persisted timer must carry the new expiry"
     );
 }
@@ -1310,7 +1319,10 @@ async fn failed_timer_records_deduplicated_incident() {
             .expect("instance must exist");
         inst_arc.write().await.tokens.clear();
     }
-    engine.set_timer_expiry(tid, chrono::Utc::now() - chrono::Duration::seconds(1));
+    engine.set_timer_expiry(
+        tid,
+        crate::WorkflowTimestamp::now() - crate::SignedDuration::from_secs(1),
+    );
 
     engine.process_timers().await.unwrap();
     let incidents = engine.get_instance_incidents(inst_id).await.unwrap();
@@ -1320,7 +1332,10 @@ async fn failed_timer_records_deduplicated_incident() {
     assert_eq!(incidents[0].occurrences, 1);
 
     // Zweite Runde: derselbe Timer schlägt erneut fehl.
-    engine.set_timer_expiry(tid, chrono::Utc::now() - chrono::Duration::seconds(1));
+    engine.set_timer_expiry(
+        tid,
+        crate::WorkflowTimestamp::now() - crate::SignedDuration::from_secs(1),
+    );
     engine.process_timers().await.unwrap();
 
     let incidents = engine.get_instance_incidents(inst_id).await.unwrap();

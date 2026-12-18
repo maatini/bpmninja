@@ -205,7 +205,7 @@ async fn in_memory_large_file_variables() {
         filename: "big_data.bin".into(),
         mime_type: "application/octet-stream".into(),
         size_bytes: large_payload.len() as u64,
-        uploaded_at: chrono::Utc::now().to_rfc3339(),
+        uploaded_at: crate::WorkflowTimestamp::now().to_rfc3339(),
     };
 
     // Inject it into task
@@ -288,7 +288,7 @@ async fn restore_timer_and_message_catch() {
         id: Uuid::new_v4(),
         instance_id: Uuid::new_v4(),
         node_id: "timer_1".into(),
-        expires_at: chrono::Utc::now() + chrono::Duration::seconds(60),
+        expires_at: crate::WorkflowTimestamp::now() + crate::SignedDuration::from_secs(60),
         token_id: Uuid::new_v4(),
         timer_def: None,
         remaining_repetitions: None,
@@ -1088,7 +1088,7 @@ async fn test_restore_user_and_service_tasks() {
         node_id: "ut".into(),
         assignee: "alice".into(),
         token_id: uuid::Uuid::new_v4(),
-        created_at: chrono::Utc::now(),
+        created_at: crate::WorkflowTimestamp::now(),
         business_key: None,
     };
     engine.restore_user_task(pending_user);
@@ -1105,7 +1105,7 @@ async fn test_restore_user_and_service_tasks() {
         topic: "validate".into(),
         token_id: uuid::Uuid::new_v4(),
         variables_snapshot: HashMap::new(),
-        created_at: chrono::Utc::now(),
+        created_at: crate::WorkflowTimestamp::now(),
         worker_id: None,
         lock_expiration: None,
         retries: 3,
@@ -1131,7 +1131,7 @@ async fn test_restore_timer_and_message_catch() {
         instance_id: inst_id,
         node_id: "timer".into(),
         token_id: uuid::Uuid::new_v4(),
-        expires_at: chrono::Utc::now(),
+        expires_at: crate::WorkflowTimestamp::now(),
         timer_def: None,
         remaining_repetitions: None,
     };

@@ -1,5 +1,4 @@
 use super::TimerDefinition;
-use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
@@ -32,7 +31,7 @@ pub struct EventSubscription {
     pub id: Uuid,
     pub subprocess_id: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub next_due: Option<DateTime<Utc>>,
+    pub next_due: Option<crate::WorkflowTimestamp>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub remaining: Option<u32>,
 }

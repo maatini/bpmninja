@@ -35,8 +35,6 @@ fn add_listeners(
     builder
 }
 
-use chrono::DateTime;
-use chrono::Utc;
 /// Parse ISO 8601 time-duration (PT subset: hours, minutes, seconds).
 ///
 /// Supported formats: `PT5S`, `PT1H30M`, `PT10M`, `PT1H`.
@@ -262,9 +260,12 @@ fn parse_timer_definition(
     }
 
     if let Some(date_str) = text_value(&timer.time_date) {
-        let dt = date_str.trim().parse::<DateTime<Utc>>().map_err(|e| {
-            EngineError::InvalidDefinition(format!("Invalid timeDate '{}': {}", date_str, e))
-        })?;
+        let dt = date_str
+            .trim()
+            .parse::<engine_core::WorkflowTimestamp>()
+            .map_err(|e| {
+                EngineError::InvalidDefinition(format!("Invalid timeDate '{}': {}", date_str, e))
+            })?;
         return Ok(TimerDefinition::AbsoluteDate(dt));
     }
 

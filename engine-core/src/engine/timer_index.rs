@@ -5,7 +5,6 @@
 //! The scheduler sleeps until the next future due time or a schedule change,
 //! instead of polling on a fixed interval.
 
-use chrono::{DateTime, Utc};
 use std::collections::BTreeMap;
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -17,11 +16,11 @@ use crate::runtime::PendingTimer;
 
 /// Monotonic clock anchored to UTC at engine construction.
 ///
-/// Production due checks use wall time (`Utc::now`). Tests enable the virtual
+/// Production due checks use wall time (`crate::WorkflowTimestamp::now`). Tests enable the virtual
 /// clock so the same checks follow `tokio::time`, which `pause` / `advance`
 /// control. The anchor is fixed; virtual time does not track later wall-clock steps.
 pub(crate) struct EngineClock {
-    base_utc: DateTime<Utc>,
+    base_utc: crate::WorkflowTimestamp,
     base_instant: tokio::time::Instant,
     use_monotonic: AtomicBool,
 }
@@ -29,7 +28,7 @@ pub(crate) struct EngineClock {
 impl EngineClock {
     pub(crate) fn new() -> Self {
         Self {
-            base_utc: Utc::now(),
+            base_utc: crate::WorkflowTimestamp::now(),
             base_instant: tokio::time::Instant::now(),
             use_monotonic: AtomicBool::new(false),
         }
@@ -40,26 +39,23 @@ impl EngineClock {
         self.use_monotonic.store(true, Ordering::Release);
     }
 
-    pub(crate) fn now(&self) -> DateTime<Utc> {
+    pub(crate) fn now(&self) -> crate::WorkflowTimestamp {
         if self.use_monotonic.load(Ordering::Acquire) {
             self.monotonic_now()
         } else {
-            Utc::now()
+            crate::WorkflowTimestamp::now()
         }
     }
 
-    fn monotonic_now(&self) -> DateTime<Utc> {
-        let Ok(delta) = chrono::Duration::from_std(self.base_instant.elapsed()) else {
-            return self.base_utc;
-        };
+    fn monotonic_now(&self) -> crate::WorkflowTimestamp {
         self.base_utc
-            .checked_add_signed(delta)
+            .checked_add(self.base_instant.elapsed())
             .unwrap_or(self.base_utc)
     }
 }
 
 pub(crate) struct TimerDueIndex {
-    inner: Mutex<BTreeMap<(DateTime<Utc>, Uuid), ()>>,
+    inner: Mutex<BTreeMap<(crate::WorkflowTimestamp, Uuid), ()>>,
 }
 
 impl TimerDueIndex {
@@ -69,22 +65,22 @@ impl TimerDueIndex {
         }
     }
 
-    fn lock(&self) -> std::sync::MutexGuard<'_, BTreeMap<(DateTime<Utc>, Uuid), ()>> {
+    fn lock(&self) -> std::sync::MutexGuard<'_, BTreeMap<(crate::WorkflowTimestamp, Uuid), ()>> {
         self.inner
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner)
     }
 
-    pub(crate) fn insert(&self, id: Uuid, expires_at: DateTime<Utc>) {
+    pub(crate) fn insert(&self, id: Uuid, expires_at: crate::WorkflowTimestamp) {
         self.lock().insert((expires_at, id), ());
     }
 
-    pub(crate) fn remove(&self, id: Uuid, expires_at: DateTime<Utc>) {
+    pub(crate) fn remove(&self, id: Uuid, expires_at: crate::WorkflowTimestamp) {
         self.lock().remove(&(expires_at, id));
     }
 
     /// Timer IDs whose `expires_at` is at or before `now`.
-    pub(crate) fn due_ids(&self, now: DateTime<Utc>) -> Vec<Uuid> {
+    pub(crate) fn due_ids(&self, now: crate::WorkflowTimestamp) -> Vec<Uuid> {
         let end = (now, Uuid::from_u128(u128::MAX));
         self.lock().range(..=end).map(|((_, id), _)| *id).collect()
     }
@@ -94,7 +90,10 @@ impl TimerDueIndex {
     /// Overdue timers are excluded. They are either processed immediately or,
     /// when they stay overdue without firing (suspended instances), must not
     /// schedule a zero-length sleep.
-    pub(crate) fn next_due_after(&self, now: DateTime<Utc>) -> Option<DateTime<Utc>> {
+    pub(crate) fn next_due_after(
+        &self,
+        now: crate::WorkflowTimestamp,
+    ) -> Option<crate::WorkflowTimestamp> {
         let after = (now, Uuid::from_u128(u128::MAX));
         self.lock()
             .range((std::ops::Bound::Excluded(after), std::ops::Bound::Unbounded))
@@ -103,7 +102,7 @@ impl TimerDueIndex {
     }
 
     #[cfg(test)]
-    pub(crate) fn contains(&self, id: Uuid, expires_at: DateTime<Utc>) -> bool {
+    pub(crate) fn contains(&self, id: Uuid, expires_at: crate::WorkflowTimestamp) -> bool {
         self.lock().contains_key(&(expires_at, id))
     }
 
@@ -114,7 +113,7 @@ impl TimerDueIndex {
 }
 
 impl WorkflowEngine {
-    pub(crate) fn now(&self) -> DateTime<Utc> {
+    pub(crate) fn now(&self) -> crate::WorkflowTimestamp {
         self.clock.now()
     }
 
@@ -202,7 +201,7 @@ impl WorkflowEngine {
     ///
     /// Suspended instances are skipped there and stay overdue; treating them as
     /// actionable would make the scheduler loop without sleeping.
-    async fn has_actionable_due_timer(&self, now: DateTime<Utc>) -> bool {
+    async fn has_actionable_due_timer(&self, now: crate::WorkflowTimestamp) -> bool {
         for tid in self.timer_due_index.due_ids(now) {
             let instance_id = {
                 let Some(timer) = self.pending_timers.get(&tid) else {
@@ -228,7 +227,7 @@ impl WorkflowEngine {
 
     /// Updates `expires_at` on both SSOT and due-index (tests fire timers immediately).
     #[cfg(test)]
-    pub(crate) fn set_timer_expiry(&self, timer_id: Uuid, expires_at: DateTime<Utc>) {
+    pub(crate) fn set_timer_expiry(&self, timer_id: Uuid, expires_at: crate::WorkflowTimestamp) {
         let old = self.pending_timers.get(&timer_id).map(|t| t.expires_at);
         let Some(old) = old else {
             return;
@@ -247,8 +246,8 @@ impl WorkflowEngine {
 /// A non-positive or unrepresentable delta falls back to `max_idle` when the
 /// due time is still in the future, so a far-future timestamp cannot spin.
 fn sleep_deadline(
-    due: Option<DateTime<Utc>>,
-    now: DateTime<Utc>,
+    due: Option<crate::WorkflowTimestamp>,
+    now: crate::WorkflowTimestamp,
     max_idle: Duration,
 ) -> tokio::time::Instant {
     let origin = tokio::time::Instant::now();
@@ -259,7 +258,7 @@ fn sleep_deadline(
     if due <= now {
         return origin;
     }
-    let Ok(wait) = due.signed_duration_since(now).to_std() else {
+    let Ok(wait) = Duration::try_from(due - now) else {
         return idle_at;
     };
     origin.checked_add(wait.min(max_idle)).unwrap_or(idle_at)

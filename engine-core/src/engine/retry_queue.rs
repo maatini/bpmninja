@@ -728,7 +728,7 @@ mod tests {
                     node_id: "ut".into(),
                     assignee: "alice".into(),
                     token_id: Uuid::new_v4(),
-                    created_at: chrono::Utc::now(),
+                    created_at: crate::WorkflowTimestamp::now(),
                     business_key: None,
                 },
             );
@@ -818,7 +818,7 @@ mod tests {
                 node_id: "ut".into(),
                 assignee: "alice".into(),
                 token_id: Uuid::new_v4(),
-                created_at: chrono::Utc::now(),
+                created_at: crate::WorkflowTimestamp::now(),
                 business_key: None,
             },
         );

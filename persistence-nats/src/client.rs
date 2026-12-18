@@ -317,8 +317,16 @@ impl NatsPersistence {
     /// propagiert. Der Aufrufer entscheidet (REQUIRE_NATS), ob der Start
     /// abgebrochen oder bewusst ohne Persistenz weitergearbeitet wird.
     pub async fn connect(url: &str, stream_name: &str) -> EngineResult<Self> {
-        let client = async_nats::connect(url).await.map_err(|e| {
-            EngineError::PersistenceError(format!("Failed to connect to NATS: {}", e))
+        let (addr, auth) = nats_endpoint(url)?;
+        let options = match auth {
+            NatsAuth::Anonymous => async_nats::ConnectOptions::new(),
+            NatsAuth::Password(user, password) => {
+                async_nats::ConnectOptions::with_user_and_password(user, password)
+            }
+            NatsAuth::Token(token) => async_nats::ConnectOptions::with_token(token),
+        };
+        let client = options.connect(addr).await.map_err(|e| {
+            EngineError::PersistenceError(format!("NATS-Verbindung fehlgeschlagen: {}", e.kind()))
         })?;
 
         let js = jetstream::new(client.clone());
@@ -851,5 +859,95 @@ mod handle_cache_tests {
         assert_eq!(*first.await.unwrap(), 4);
         assert_eq!(*second.await.unwrap(), 4);
         assert_eq!(calls.load(Ordering::SeqCst), 1);
+    }
+}
+
+enum NatsAuth {
+    Anonymous,
+    Password(String, String),
+    Token(String),
+}
+
+/// Zugangsdaten vor dem Verbindungsaufbau aus der Serveradresse entfernen.
+fn nats_endpoint(raw: &str) -> EngineResult<(async_nats::ServerAddr, NatsAuth)> {
+    let invalid =
+        || EngineError::PersistenceError("Ungültige NATS_URL oder mehrdeutige Zugangsdaten".into());
+    if raw.contains(',') || raw.trim().is_empty() {
+        return Err(invalid());
+    }
+    let mut url = raw
+        .parse::<async_nats::ServerAddr>()
+        .map_err(|_| invalid())?
+        .into_inner();
+    if url.host_str().is_none() || url.fragment().is_some() {
+        return Err(invalid());
+    }
+    let decode = |value: &str| {
+        percent_encoding::percent_decode_str(value)
+            .decode_utf8()
+            .map(|s| s.into_owned())
+            .map_err(|_| invalid())
+    };
+    let auth = if let Some(password) = url.password() {
+        if url.username().is_empty() || url.query().is_some() {
+            return Err(invalid());
+        }
+        NatsAuth::Password(decode(url.username())?, decode(password)?)
+    } else if raw.split('?').next().is_some_and(|s| s.contains('@')) {
+        return Err(invalid());
+    } else if let Some(query) = url.query() {
+        let token = query
+            .strip_prefix("token=")
+            .filter(|v| !v.is_empty() && !v.contains('&'))
+            .ok_or_else(invalid)?;
+        NatsAuth::Token(decode(token)?)
+    } else {
+        NatsAuth::Anonymous
+    };
+    url.set_password(None).map_err(|_| invalid())?;
+    url.set_username("").map_err(|_| invalid())?;
+    url.set_query(None);
+    Ok((
+        async_nats::ServerAddr::from_url(url).map_err(|_| invalid())?,
+        auth,
+    ))
+}
+
+#[cfg(test)]
+mod endpoint_tests {
+    use super::*;
+
+    #[test]
+    fn credentials_are_decoded_and_removed_before_connect() {
+        let (addr, auth) = nats_endpoint("tls://a%40b:p%3Ass@localhost:4222").unwrap();
+        assert!(addr.tls_required());
+        assert!(!addr.has_user_pass());
+        assert!(matches!(auth, NatsAuth::Password(u,p) if u == "a@b" && p == "p:ss"));
+        let (addr, auth) = nats_endpoint("nats://localhost?token=a%2Bb%3D").unwrap();
+        assert!(addr.into_inner().query().is_none());
+        assert!(matches!(auth, NatsAuth::Token(t) if t == "a+b="));
+        assert!(matches!(
+            nats_endpoint("localhost:4222"),
+            Ok((_, NatsAuth::Anonymous))
+        ));
+    }
+
+    #[test]
+    fn ambiguous_credentials_fail_without_exposing_secrets() {
+        for raw in [
+            "nats://secret:@host",
+            "nats://:secret@host",
+            "nats://secret@host",
+            "nats://user:secret@host?token=x",
+            "nats://host?token=secret&token=b",
+            "nats://host?token=",
+            "nats://host?token=%FF",
+            "nats://host,nats://secret@other",
+        ] {
+            let Err(err) = nats_endpoint(raw) else {
+                panic!("Ungültige URL akzeptiert")
+            };
+            assert!(!err.to_string().contains("secret"));
+        }
     }
 }

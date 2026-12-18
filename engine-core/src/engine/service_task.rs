@@ -7,7 +7,6 @@ use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::Duration;
 
-use chrono::{TimeDelta, Utc};
 use serde_json::Value;
 use uuid::Uuid;
 
@@ -39,14 +38,13 @@ enum ServiceTaskFetchAudience {
 ///
 /// The delay reuses the existing lock-expiration field with `worker_id == None`,
 /// which `fetch_and_lock` already treats as "not yet available".
-fn retry_lock_expiration(retry_after: Duration) -> Option<chrono::DateTime<Utc>> {
+fn retry_lock_expiration(retry_after: Duration) -> Option<crate::WorkflowTimestamp> {
     if retry_after.is_zero() {
         return None;
     }
     let capped = retry_after.min(MAX_RETRY_AFTER);
-    let millis = i64::try_from(capped.as_millis()).ok()?;
-    let delta = TimeDelta::try_milliseconds(millis)?;
-    Utc::now().checked_add_signed(delta)
+    let millis = u64::try_from(capped.as_millis()).ok()?;
+    crate::WorkflowTimestamp::now().checked_add(Duration::from_millis(millis))
 }
 
 /// Upper bound for long-polling fetch-and-lock (`asyncResponseTimeout`).
@@ -55,13 +53,12 @@ fn retry_lock_expiration(retry_after: Duration) -> Option<chrono::DateTime<Utc>>
 /// and returns, which keeps the previous non-blocking default.
 pub const MAX_SERVICE_TASK_LONG_POLL: std::time::Duration = std::time::Duration::from_secs(30);
 
-/// Converts a requested lock duration (seconds) into a safe `TimeDelta`.
+/// Converts a requested lock duration (seconds) into a safe `SignedDuration`.
 ///
 /// Values are clamped to [`MIN_LOCK_SECONDS`]..=[`MAX_LOCK_SECONDS`] because
-/// `TimeDelta`/`DateTime` arithmetic panics on extreme inputs.
-fn lock_time_delta(seconds: i64) -> TimeDelta {
-    TimeDelta::try_seconds(seconds.clamp(MIN_LOCK_SECONDS, MAX_LOCK_SECONDS))
-        .unwrap_or(TimeDelta::seconds(MAX_LOCK_SECONDS))
+/// `SignedDuration`/`DateTime` arithmetic panics on extreme inputs.
+fn lock_time_delta(seconds: i64) -> crate::SignedDuration {
+    crate::SignedDuration::from_secs(seconds.clamp(MIN_LOCK_SECONDS, MAX_LOCK_SECONDS))
 }
 
 /// Verifies that the given worker holds the lock on an service task.
@@ -155,7 +152,7 @@ impl WorkflowEngine {
         topics: &[(String, i64)],
         audience: ServiceTaskFetchAudience,
     ) -> Vec<PendingServiceTask> {
-        let now = Utc::now();
+        let now = crate::WorkflowTimestamp::now();
         let mut result = Vec::new();
         let mut to_persist = Vec::new();
         let handlers = Arc::clone(&self.task_handlers);
@@ -225,7 +222,7 @@ impl WorkflowEngine {
                 "Service task {} locked by worker '{}' for {}s",
                 task.id,
                 worker_id,
-                lock.num_seconds()
+                lock.as_secs()
             );
 
             result.push(task.clone());
@@ -506,7 +503,7 @@ impl WorkflowEngine {
                 topic: task.topic.clone(),
                 token_id: token.id,
                 variables_snapshot,
-                created_at: Utc::now(),
+                created_at: crate::WorkflowTimestamp::now(),
                 worker_id: None,
                 lock_expiration: None,
                 retries: 3,
@@ -1067,11 +1064,11 @@ impl WorkflowEngine {
             verify_lock_ownership(task_id, &task.worker_id, worker_id)?;
 
             let lock = lock_time_delta(additional_duration);
-            task.lock_expiration = Some(Utc::now() + lock);
+            task.lock_expiration = Some(crate::WorkflowTimestamp::now() + lock);
 
             tracing::info!(
                 "Service task {task_id}: lock extended by {}s",
-                lock.num_seconds()
+                lock.as_secs()
             );
         }
 

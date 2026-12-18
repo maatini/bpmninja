@@ -771,7 +771,7 @@ impl WorkflowPersistence for NatsPersistence {
                     entries.push(BucketEntry {
                         key,
                         size_bytes: Some(entry.len() as u64),
-                        created_at: Some(chrono::Utc::now()), // KV get doesn't expose metadata like created_at directly easily here
+                        created_at: Some(engine_core::WorkflowTimestamp::now()), // KV get doesn't expose metadata like created_at directly easily here
                     });
                 } else {
                     entries.push(BucketEntry {
@@ -808,7 +808,10 @@ impl WorkflowPersistence for NatsPersistence {
                     continue;
                 };
 
-                let nt = chrono::DateTime::from_timestamp(dt.unix_timestamp(), dt.nanosecond());
+                let nt = engine_core::WorkflowTimestamp::from_timestamp(
+                    dt.unix_timestamp(),
+                    dt.nanosecond(),
+                );
                 entries.push(BucketEntry {
                     key: info.name,
                     size_bytes: Some(info.size as u64),
@@ -843,11 +846,11 @@ impl WorkflowPersistence for NatsPersistence {
                         key: current.to_string(),
                         size_bytes: Some(msg.payload.len() as u64),
                         created_at: Some(
-                            chrono::DateTime::from_timestamp(
+                            engine_core::WorkflowTimestamp::from_timestamp(
                                 msg.time.unix_timestamp(),
                                 msg.time.nanosecond(),
                             )
-                            .unwrap_or_else(chrono::Utc::now),
+                            .unwrap_or_else(engine_core::WorkflowTimestamp::now),
                         ),
                     });
                 }

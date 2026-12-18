@@ -37,9 +37,7 @@ pub fn install_prometheus_recorder() -> PrometheusHandle {
         .expect("failed to install Prometheus recorder");
 
     // Register process-level metrics (RSS, CPU, open FDs, ...)
-    let collector = metrics_process::Collector::default();
-    collector.describe();
-    collector.collect();
+    record_process_metrics(metrics_process::collector::collect());
 
     // Pre-describe custom metrics so they appear even before the first event
     metrics::describe_counter!(
@@ -77,6 +75,70 @@ pub fn install_prometheus_recorder() -> PrometheusHandle {
     handle
 }
 
+/// Export raw process snapshots through the same recorder as engine metrics.
+/// `metrics-process`'s optional exporter still uses metrics 0.24; enabling it
+/// would silently send these samples to a different global recorder.
+fn record_process_metrics(snapshot: metrics_process::collector::Metrics) {
+    metrics::describe_counter!(
+        "process_cpu_seconds_total",
+        metrics::Unit::Seconds,
+        "Total user and system CPU time spent in seconds."
+    );
+    if let Some(value) = snapshot.cpu_seconds_total {
+        // Preserve the previous collector's integer, absolute counter semantics.
+        metrics::counter!("process_cpu_seconds_total").absolute(value as u64);
+    }
+    for (name, value, unit, description) in [
+        (
+            "process_open_fds",
+            snapshot.open_fds,
+            metrics::Unit::Count,
+            "Number of open file descriptors.",
+        ),
+        (
+            "process_max_fds",
+            snapshot.max_fds,
+            metrics::Unit::Count,
+            "Maximum number of open file descriptors.",
+        ),
+        (
+            "process_virtual_memory_bytes",
+            snapshot.virtual_memory_bytes,
+            metrics::Unit::Bytes,
+            "Virtual memory size in bytes.",
+        ),
+        (
+            "process_virtual_memory_max_bytes",
+            snapshot.virtual_memory_max_bytes,
+            metrics::Unit::Bytes,
+            "Maximum amount of virtual memory available in bytes.",
+        ),
+        (
+            "process_resident_memory_bytes",
+            snapshot.resident_memory_bytes,
+            metrics::Unit::Bytes,
+            "Resident memory size in bytes.",
+        ),
+        (
+            "process_start_time_seconds",
+            snapshot.start_time_seconds,
+            metrics::Unit::Seconds,
+            "Start time of the process since unix epoch in seconds.",
+        ),
+        (
+            "process_threads",
+            snapshot.threads,
+            metrics::Unit::Count,
+            "Number of OS threads in the process.",
+        ),
+    ] {
+        metrics::describe_gauge!(name, unit, description);
+        if let Some(value) = value {
+            metrics::gauge!(name).set(value as f64);
+        }
+    }
+}
+
 // ---------------------------------------------------------------------------
 // /metrics handler
 // ---------------------------------------------------------------------------
@@ -86,7 +148,7 @@ pub async fn metrics_handler(
     axum::extract::State(handle): axum::extract::State<PrometheusHandle>,
 ) -> impl IntoResponse {
     // Refresh process metrics on each scrape
-    metrics_process::Collector::default().collect();
+    record_process_metrics(metrics_process::collector::collect());
 
     let body = handle.render();
     (
@@ -148,6 +210,61 @@ fn normalize_path(path: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn process_and_engine_metrics_share_the_prometheus_recorder() {
+        let recorder = metrics_exporter_prometheus::PrometheusBuilder::new().build_recorder();
+        let handle = recorder.handle();
+        metrics::with_local_recorder(&recorder, || {
+            record_process_metrics(metrics_process::collector::Metrics {
+                cpu_seconds_total: Some(12.5),
+                open_fds: Some(7),
+                max_fds: Some(1024),
+                virtual_memory_bytes: Some(8192),
+                virtual_memory_max_bytes: Some(0),
+                resident_memory_bytes: Some(4096),
+                start_time_seconds: Some(1000),
+                threads: Some(3),
+            });
+            metrics::counter!("bpmn_instance_started_total").increment(1);
+            record_process_metrics(metrics_process::collector::Metrics {
+                cpu_seconds_total: Some(8.0),
+                ..Default::default()
+            });
+        });
+        let output = handle.render();
+        for sample in [
+            "process_cpu_seconds_total 12",
+            "process_open_fds 7",
+            "process_max_fds 1024",
+            "process_virtual_memory_bytes 8192",
+            "process_virtual_memory_max_bytes 0",
+            "process_resident_memory_bytes 4096",
+            "process_start_time_seconds 1000",
+            "process_threads 3",
+            "bpmn_instance_started_total 1",
+        ] {
+            assert!(
+                output.lines().any(|line| line == sample),
+                "Missing {sample}: {output}"
+            );
+        }
+    }
+
+    #[test]
+    fn unavailable_process_metrics_do_not_emit_zero_samples() {
+        let recorder = metrics_exporter_prometheus::PrometheusBuilder::new().build_recorder();
+        let handle = recorder.handle();
+        metrics::with_local_recorder(&recorder, || {
+            record_process_metrics(metrics_process::collector::Metrics::default());
+        });
+        assert!(
+            !handle
+                .render()
+                .lines()
+                .any(|line| line.starts_with("process_"))
+        );
+    }
 
     #[test]
     fn test_normalize_path() {

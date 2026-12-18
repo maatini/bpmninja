@@ -6,7 +6,6 @@ use crate::runtime::CompensationRecord;
 use crate::runtime::{
     NextAction, PendingConditionalCatch, PendingMessageCatch, PendingSignalCatch, PendingTimer,
 };
-use chrono::Utc;
 use std::sync::Arc;
 use uuid::Uuid;
 
@@ -110,7 +109,7 @@ impl WorkflowEngine {
         current_id: &str,
         timer_def: &crate::domain::TimerDefinition,
     ) -> EngineResult<NextAction> {
-        let now = Utc::now();
+        let now = crate::WorkflowTimestamp::now();
         let expires_at = timer_def.next_expiry(now).unwrap_or(now);
         let pending = PendingTimer {
             id: Uuid::new_v4(),

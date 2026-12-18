@@ -1,8 +1,6 @@
 use async_trait::async_trait;
 use serde::{Deserialize, Serialize};
 
-use chrono::{DateTime, Utc};
-
 use crate::domain::EngineResult;
 use crate::domain::{ProcessDefinition, Token};
 use crate::runtime::{PendingServiceTask, PendingUserTask, ProcessInstance};
@@ -12,8 +10,8 @@ use crate::runtime::{PendingServiceTask, PendingUserTask, ProcessInstance};
 pub struct CompletedInstanceQuery {
     pub definition_key: Option<uuid::Uuid>,
     pub business_key: Option<String>,
-    pub from: Option<DateTime<Utc>>,
-    pub to: Option<DateTime<Utc>>,
+    pub from: Option<crate::WorkflowTimestamp>,
+    pub to: Option<crate::WorkflowTimestamp>,
     /// Filter by terminal state: "completed", "error", or None (both).
     pub state_filter: Option<String>,
     pub limit: Option<usize>,
@@ -26,8 +24,8 @@ pub struct HistoryQuery {
     pub event_types: Option<Vec<crate::history::HistoryEventType>>,
     pub node_id: Option<String>,
     pub actor_type: Option<crate::history::ActorType>,
-    pub from: Option<DateTime<Utc>>,
-    pub to: Option<DateTime<Utc>>,
+    pub from: Option<crate::WorkflowTimestamp>,
+    pub to: Option<crate::WorkflowTimestamp>,
     pub limit: Option<usize>,
     pub offset: Option<usize>,
 }
@@ -37,7 +35,7 @@ pub struct HistoryQuery {
 pub struct BucketEntry {
     pub key: String,
     pub size_bytes: Option<u64>,
-    pub created_at: Option<DateTime<Utc>>,
+    pub created_at: Option<crate::WorkflowTimestamp>,
 }
 
 /// Represents the raw detail of a bucket entry

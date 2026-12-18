@@ -351,7 +351,8 @@ impl WorkflowEngine {
     /// persists it. The new expiry is pushed into the future to avoid a hot loop.
     async fn reschedule_failed_timer(&self, mut timer: crate::runtime::PendingTimer) {
         let timer_id = timer.id;
-        timer.expires_at = self.now() + chrono::Duration::milliseconds(FAILED_TIMER_RETRY_DELAY_MS);
+        timer.expires_at =
+            self.now() + crate::SignedDuration::from_millis(FAILED_TIMER_RETRY_DELAY_MS);
         self.insert_pending_timer(timer);
         self.persist_timer(timer_id).await;
     }

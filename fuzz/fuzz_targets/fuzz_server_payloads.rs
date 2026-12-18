@@ -150,7 +150,7 @@ struct ServerHistoryQuery {
     event_types: Option<String>,
     node_id: Option<String>,
     actor_type: Option<String>,
-    from: Option<String>, // chrono::DateTime in real code, String here for fuzzing
+    from: Option<String>, // engine_core::WorkflowTimestamp in real code, String here for fuzzing
     to: Option<String>,
     limit: Option<usize>,
     offset: Option<usize>,

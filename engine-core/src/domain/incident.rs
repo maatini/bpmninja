@@ -4,7 +4,6 @@
 //! ersetzen kein Audit-Log und keine History: dieselbe Störung wird bei
 //! wiederholtem Auftreten über `occurrences` hochgezählt statt dupliziert.
 
-use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
@@ -48,11 +47,11 @@ pub struct Incident {
     pub task_id: Option<Uuid>,
     pub message: String,
     pub details: Option<String>,
-    pub created_at: DateTime<Utc>,
+    pub created_at: crate::WorkflowTimestamp,
     /// Zeitpunkt des letzten Auftretens (bei Deduplizierung aktualisiert).
-    pub last_seen_at: DateTime<Utc>,
+    pub last_seen_at: crate::WorkflowTimestamp,
     /// Anzahl der zusammengeführten Vorkommen.
     pub occurrences: u32,
-    pub resolved_at: Option<DateTime<Utc>>,
+    pub resolved_at: Option<crate::WorkflowTimestamp>,
     pub resolved_by: Option<String>,
 }

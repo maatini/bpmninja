@@ -13,7 +13,7 @@ use crate::runtime::InstanceState;
 #[tokio::test]
 async fn restore_timer_is_due_indexed() {
     let engine = WorkflowEngine::new();
-    let past = chrono::Utc::now() - chrono::Duration::hours(1);
+    let past = crate::WorkflowTimestamp::now() - crate::SignedDuration::from_hours(1);
     let id = uuid::Uuid::new_v4();
     engine.restore_timer(PendingTimer {
         id,
@@ -50,7 +50,10 @@ async fn future_timer_is_not_due_until_expiry_updated() {
     assert_eq!(engine.process_timers().await.unwrap(), 0);
 
     let tid = engine.pending_timers.iter().next().unwrap().id;
-    engine.set_timer_expiry(tid, chrono::Utc::now() - chrono::Duration::seconds(1));
+    engine.set_timer_expiry(
+        tid,
+        crate::WorkflowTimestamp::now() - crate::SignedDuration::from_secs(1),
+    );
     assert_eq!(engine.process_timers().await.unwrap(), 1);
     assert_eq!(engine.pending_timers.len(), 0);
     assert_eq!(engine.timer_due_index.len(), 0);
@@ -126,10 +129,10 @@ fn spawn_scheduler(engine: Arc<WorkflowEngine>, max_idle: Duration) -> tokio::ta
 #[tokio::test]
 async fn next_due_after_skips_due_and_returns_the_earliest_future_timer() {
     let engine = WorkflowEngine::new();
-    let now = chrono::Utc::now();
-    let overdue = now - chrono::Duration::hours(1);
-    let future_near = now + chrono::Duration::seconds(10);
-    let future_far = now + chrono::Duration::seconds(30);
+    let now = crate::WorkflowTimestamp::now();
+    let overdue = now - crate::SignedDuration::from_hours(1);
+    let future_near = now + crate::SignedDuration::from_secs(10);
+    let future_far = now + crate::SignedDuration::from_secs(30);
     for expires_at in [overdue, now, future_far, future_near] {
         engine.restore_timer(PendingTimer {
             id: uuid::Uuid::new_v4(),
@@ -155,7 +158,7 @@ async fn scheduler_fires_timer_at_due_time() {
     let due = Duration::from_secs(5);
     engine.set_timer_expiry(
         timer_id_for(&engine, id),
-        engine.now() + chrono::Duration::seconds(5),
+        engine.now() + crate::SignedDuration::from_secs(5),
     );
 
     let scheduler = spawn_scheduler(engine.clone(), Duration::from_secs(60));
@@ -194,11 +197,11 @@ async fn earlier_timer_wakes_scheduler_before_previous_deadline() {
     let now = engine.now();
     engine.set_timer_expiry(
         timer_id_for(&engine, late),
-        now + chrono::Duration::seconds(10),
+        now + crate::SignedDuration::from_secs(10),
     );
     engine.set_timer_expiry(
         timer_id_for(&engine, early),
-        now + chrono::Duration::seconds(30),
+        now + crate::SignedDuration::from_secs(30),
     );
 
     let scheduler = spawn_scheduler(engine.clone(), Duration::from_secs(120));
@@ -209,7 +212,7 @@ async fn earlier_timer_wakes_scheduler_before_previous_deadline() {
     // Move `early` in front of the deadline the scheduler is already sleeping on.
     engine.set_timer_expiry(
         timer_id_for(&engine, early),
-        engine.now() + chrono::Duration::seconds(2),
+        engine.now() + crate::SignedDuration::from_secs(2),
     );
     yield_n(8).await;
 
@@ -264,7 +267,7 @@ async fn inserting_a_timer_wakes_a_parked_waiter() {
         id: uuid::Uuid::new_v4(),
         instance_id: uuid::Uuid::new_v4(),
         node_id: "t".into(),
-        expires_at: engine.now() + chrono::Duration::seconds(30),
+        expires_at: engine.now() + crate::SignedDuration::from_secs(30),
         token_id: uuid::Uuid::nil(),
         timer_def: None,
         remaining_repetitions: None,
@@ -285,7 +288,7 @@ async fn removing_a_timer_wakes_a_parked_waiter() {
         id,
         instance_id: uuid::Uuid::new_v4(),
         node_id: "t".into(),
-        expires_at: engine.now() + chrono::Duration::seconds(30),
+        expires_at: engine.now() + crate::SignedDuration::from_secs(30),
         token_id: uuid::Uuid::nil(),
         timer_def: None,
         remaining_repetitions: None,
@@ -315,7 +318,7 @@ async fn shutdown_cancels_the_wait_without_firing() {
     let id = engine.start_instance(key).await.unwrap();
     engine.set_timer_expiry(
         timer_id_for(&engine, id),
-        engine.now() + chrono::Duration::seconds(30),
+        engine.now() + crate::SignedDuration::from_secs(30),
     );
 
     let (tx, mut rx) = tokio::sync::watch::channel(false);
@@ -354,7 +357,7 @@ async fn suspended_overdue_timer_does_not_busy_loop() {
     engine.suspend_instance(id).await.unwrap();
     engine.set_timer_expiry(
         timer_id_for(&engine, id),
-        engine.now() - chrono::Duration::hours(1),
+        engine.now() - crate::SignedDuration::from_hours(1),
     );
 
     let start = tokio::time::Instant::now();
@@ -374,7 +377,7 @@ async fn already_due_timer_is_ready_without_waiting_for_max_idle() {
     let id = engine.start_instance(key).await.unwrap();
     engine.set_timer_expiry(
         timer_id_for(&engine, id),
-        engine.now() - chrono::Duration::seconds(1),
+        engine.now() - crate::SignedDuration::from_secs(1),
     );
 
     let start = tokio::time::Instant::now();
@@ -394,7 +397,7 @@ async fn missing_instance_timer_is_rescheduled_instead_of_spinning() {
         id: uuid::Uuid::new_v4(),
         instance_id: uuid::Uuid::new_v4(),
         node_id: "t".into(),
-        expires_at: engine.now() - chrono::Duration::hours(1),
+        expires_at: engine.now() - crate::SignedDuration::from_hours(1),
         token_id: uuid::Uuid::nil(),
         timer_def: None,
         remaining_repetitions: None,
@@ -418,7 +421,7 @@ async fn missing_instance_timer_is_rescheduled_instead_of_spinning() {
         .expires_at;
     let pushed = expiry - engine.now();
     assert!(
-        pushed >= chrono::Duration::milliseconds(1_000),
+        pushed >= crate::SignedDuration::from_millis(1_000),
         "retry delay missing: {pushed:?}"
     );
     scheduler.abort();
@@ -432,7 +435,7 @@ async fn resuming_an_overdue_timer_fires_without_waiting_max_idle() {
     engine.suspend_instance(id).await.unwrap();
     engine.set_timer_expiry(
         timer_id_for(&engine, id),
-        engine.now() - chrono::Duration::hours(1),
+        engine.now() - crate::SignedDuration::from_hours(1),
     );
 
     let scheduler = spawn_scheduler(engine.clone(), Duration::from_secs(60));

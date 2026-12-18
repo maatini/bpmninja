@@ -43,8 +43,8 @@ graph TD
 
 | Crate | Depends On (Rust) | Depends On (External) | Purpose |
 |-------|------------------|----------------------|---------|
-| **engine-core** | (none) | tokio, serde, serde_json, chrono, uuid, dashmap, rhai, thiserror, anyhow, tracing, async-trait | Core domain types + engine logic |
-| **bpmn-parser** | engine-core | quick-xml, serde, chrono | Uses engine-core's `ProcessDefinition`, `BpmnElement`, `TimerDefinition`, `EngineError` |
+| **engine-core** | (none) | tokio, serde, serde_json, jiff, uuid, dashmap, rhai, thiserror, anyhow, tracing, async-trait | Core domain types + engine logic |
+| **bpmn-parser** | engine-core | quick-xml, serde, croner | Uses engine-core's `ProcessDefinition`, `BpmnElement`, `TimerDefinition`, `EngineError` |
 | **persistence-nats** | engine-core | async-nats, serde_json, futures | Implements `WorkflowPersistence` trait from engine-core |
 | **persistence-memory** | engine-core | serde_json, async-trait | Implements `WorkflowPersistence` trait from engine-core |
 | **engine-server** | engine-core, bpmn-parser, persistence-nats, persistence-memory | axum, tokio, tower-http, uuid, metrics, metrics-exporter-prometheus, tracing, tracing-subscriber | Server binary; depends on all crates |
@@ -85,8 +85,8 @@ graph TD
 | quick-xml | 0.39 | bpmn-parser | XML deserialization |
 | rhai | 1.19 | engine-core | Script evaluation |
 | dashmap | 6.x | engine-core | Lock-free concurrent maps |
-| async-nats | 0.47 | persistence-nats | NATS client |
+| async-nats | 0.53 | persistence-nats, engine-server | NATS client |
 | serde / serde_json | 1.0 | all crates | Serialization |
-| chrono | — | engine-core, bpmn-parser, persistence-nats | Date/time handling |
+| jiff | 1.1 | engine-core, fuzz | UTC-Zeitpunkte und Cron-Termine |
 | uuid | — | engine-core, engine-server | Identifier generation |
 | metrics / metrics-exporter-prometheus | — | engine-server | Observability |

@@ -833,7 +833,7 @@ impl EventConsumption {
 }
 
 struct TimerReschedule {
-    expires_at: chrono::DateTime<chrono::Utc>,
+    expires_at: crate::WorkflowTimestamp,
     remaining: Option<u32>,
     timer: crate::domain::TimerDefinition,
 }
@@ -841,7 +841,7 @@ struct TimerReschedule {
 fn reschedule_timer(
     handler: &EventSubProcess,
     subscription: &EventSubscription,
-    now: chrono::DateTime<chrono::Utc>,
+    now: crate::WorkflowTimestamp,
 ) -> Option<TimerReschedule> {
     if handler.is_interrupting {
         return None;

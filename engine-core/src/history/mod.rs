@@ -1,4 +1,3 @@
-use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use uuid::Uuid;
@@ -101,7 +100,7 @@ impl HistoryDiff {
 pub struct HistoryEntry {
     pub id: Uuid,
     pub instance_id: Uuid,
-    pub timestamp: DateTime<Utc>,
+    pub timestamp: crate::WorkflowTimestamp,
     pub event_type: HistoryEventType,
     pub node_id: Option<String>, // BPMN element ID
     pub description: String,
@@ -131,7 +130,7 @@ impl HistoryEntry {
         Self {
             id: Uuid::new_v4(),
             instance_id,
-            timestamp: Utc::now(),
+            timestamp: crate::WorkflowTimestamp::now(),
             event_type,
             node_id: None,
             description: description.into(),

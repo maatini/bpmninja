@@ -404,12 +404,12 @@ async fn fetch_and_lock_applies_per_topic_duration() {
     assert_eq!(tasks.len(), 1);
     assert_eq!(tasks[0]["topic"], "test_topic");
 
-    let expiration: chrono::DateTime<chrono::Utc> = tasks[0]["lock_expiration"]
+    let expiration: engine_core::WorkflowTimestamp = tasks[0]["lock_expiration"]
         .as_str()
         .unwrap()
         .parse()
         .unwrap();
-    let remaining = (expiration - chrono::Utc::now()).num_seconds();
+    let remaining = (expiration - engine_core::WorkflowTimestamp::now()).as_secs();
     assert!(
         (55..=60).contains(&remaining),
         "expected ~60s lock from topic duration, got {remaining}s"

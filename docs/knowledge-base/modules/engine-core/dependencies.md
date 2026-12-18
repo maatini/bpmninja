@@ -8,7 +8,7 @@
 | dashmap | External crate | Lock-free concurrent hash maps | Four wait-state queues |
 | rhai | External crate | Scripting engine | Execution listeners, ScriptTasks |
 | serde / serde_json | External crate | Serialization/deserialization | Domain types to JSON for persistence |
-| chrono | External crate | Date/time handling | Timer expiry, timestamps, ISO 8601 |
+| jiff | External crate | Date/time handling | Timer expiry, timestamps, ISO 8601 |
 | uuid | External crate | UUID generation | Identifier for instances, tasks, timers, tokens |
 | async-trait | External crate | Async trait support | `WorkflowPersistence` trait with async methods |
 | thiserror | External crate | Error type derivation | `EngineError` enum with all variants |
@@ -76,7 +76,7 @@ serde_json = { workspace = true }
 tracing = { workspace = true }
 dashmap = "6"
 async-trait = "0.1"
-chrono = { version = "0.4", features = ["serde"] }
+jiff.workspace = true
 uuid = { version = "1", features = ["v4", "serde"] }
 rhai = "1.19"
 ```

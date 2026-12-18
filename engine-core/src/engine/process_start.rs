@@ -7,7 +7,6 @@ use uuid::Uuid;
 use crate::domain::{BpmnElement, ScopeEventListener, Token};
 use crate::domain::{EngineError, EngineResult};
 use crate::runtime::{PendingMessageCatch, PendingTimer};
-use chrono::Utc;
 
 use super::WorkflowEngine;
 use crate::runtime::{InstanceState, OutstandingCall, ProcessInstance};
@@ -134,7 +133,7 @@ impl WorkflowEngine {
                     is_interrupting: _,
                     target_definition,
                 } => {
-                    let now = Utc::now();
+                    let now = crate::WorkflowTimestamp::now();
                     let expires_at = timer.next_expiry(now).unwrap_or(now);
                     let pending = PendingTimer {
                         id: Uuid::new_v4(),
@@ -234,7 +233,7 @@ impl WorkflowEngine {
             event_subscriptions: Vec::new(),
             event_handler_tokens: HashMap::new(),
             event_scope: false,
-            started_at: Some(chrono::Utc::now()),
+            started_at: Some(crate::WorkflowTimestamp::now()),
             completed_at: None,
         }
     }
@@ -660,7 +659,7 @@ impl WorkflowEngine {
             event_subscriptions: Vec::new(),
             event_handler_tokens: HashMap::new(),
             event_scope: false,
-            started_at: Some(chrono::Utc::now()),
+            started_at: Some(crate::WorkflowTimestamp::now()),
             completed_at: None,
         };
 
@@ -843,7 +842,7 @@ impl WorkflowEngine {
             event_subscriptions: Vec::new(),
             event_handler_tokens: HashMap::new(),
             event_scope: false,
-            started_at: Some(chrono::Utc::now()),
+            started_at: Some(crate::WorkflowTimestamp::now()),
             completed_at: None,
         };
 

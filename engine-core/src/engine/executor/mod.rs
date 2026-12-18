@@ -61,7 +61,7 @@ impl WorkflowEngine {
                         inst.state = InstanceState::CompletedWithError {
                             error_code: "EXECUTION_LIMIT_EXCEEDED".to_string(),
                         };
-                        inst.completed_at = Some(chrono::Utc::now());
+                        inst.completed_at = Some(crate::WorkflowTimestamp::now());
                         inst.push_audit_log(format!(
                             "ABORTED: Exceeded {} execution steps",
                             crate::runtime::MAX_EXECUTION_STEPS
@@ -94,7 +94,7 @@ impl WorkflowEngine {
                             instance.state = InstanceState::CompletedWithError {
                                 error_code: "DATA_MAPPING_ERROR".into(),
                             };
-                            instance.completed_at = Some(chrono::Utc::now());
+                            instance.completed_at = Some(crate::WorkflowTimestamp::now());
                             instance.push_audit_log(error.to_string());
                         }
                         self.persist_instance(instance_id).await;

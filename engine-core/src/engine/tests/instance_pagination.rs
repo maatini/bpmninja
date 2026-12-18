@@ -2,7 +2,6 @@
 
 use super::super::*;
 use crate::domain::ProcessDefinitionBuilder;
-use chrono::{DateTime, Duration, Utc};
 use std::collections::HashMap;
 use uuid::Uuid;
 
@@ -20,7 +19,7 @@ async fn deploy_start_end(engine: &WorkflowEngine) -> Uuid {
 fn dummy_instance(
     id: Uuid,
     definition_key: Uuid,
-    started_at: Option<chrono::DateTime<Utc>>,
+    started_at: Option<crate::WorkflowTimestamp>,
 ) -> ProcessInstance {
     ProcessInstance {
         id,
@@ -84,7 +83,7 @@ async fn list_instances_without_limit_returns_all() {
 async fn list_instances_page_sorts_started_at_desc_then_id() {
     let engine = WorkflowEngine::new();
     let key = deploy_start_end(&engine).await;
-    let t0 = DateTime::from_timestamp(1_700_000_000, 0).unwrap();
+    let t0 = crate::WorkflowTimestamp::from_timestamp(1_700_000_000, 0).unwrap();
 
     // Same timestamp → id ascending as tie-break.
     let early_a = Uuid::from_u128(10);
@@ -108,7 +107,7 @@ async fn list_instances_page_sorts_started_at_desc_then_id() {
             .restore_instance(dummy_instance(
                 *id,
                 key,
-                Some(t0 + Duration::seconds((i as i64) + 1)),
+                Some(t0 + crate::SignedDuration::from_secs((i as i64) + 1)),
             ))
             .await;
     }
