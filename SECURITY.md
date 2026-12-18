@@ -113,6 +113,10 @@ automatisch wiederholen.
 
 ### Credentials in `NATS_URL`
 
+- Eine Serveradresse pro URL verwenden. Sonderzeichen in Benutzername, Passwort
+  und Token prozentkodieren. NKeys, JWT und Credentials-Dateien werden nicht
+  unterstützt. Leere oder kombinierte Anmeldeverfahren werden abgewiesen.
+
 - `NATS_URL` kann Credentials (`nats://user:pass@nats:4222`) oder einen Token im
   Query-String (`?token=…`) enthalten. Werte über Docker-/Kubernetes-Secret oder
   eine `.env` außerhalb des Repos injizieren, nicht im Compose-File oder als

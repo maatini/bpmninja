@@ -13,7 +13,13 @@ resolver = "3"
 rust-version = "1.99"
 
 [workspace.dependencies]
-async-nats = "0.53"
+async-nats = { version = "0.53", default-features = false, features = [
+    "server_2_10", "server_2_11", "server_2_12", "server_2_14",
+    "service", "ring", "jetstream", "crypto", "object-store", "kv",
+    "websockets", "nuid",
+] }
+url = "2.5"
+percent-encoding = "2"
 croner = "5"
 metrics = "0.25"
 tokio = { version = "1.52", features = ["full"] }

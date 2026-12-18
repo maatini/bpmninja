@@ -229,7 +229,7 @@ async fn connect_nats(stream: &str) -> Option<Arc<NatsPersistence>> {
         Ok(persistence) => Some(Arc::new(persistence)),
         Err(e) => {
             if nats_required() {
-                panic!("NATS JetStream required in CI ({url}): {e}");
+                panic!("NATS JetStream required in CI: {e}");
             }
             tracing::warn!("Skipping NATS test, could not connect: {e}");
             None
@@ -387,7 +387,7 @@ async fn test_definition_instance_restore_roundtrip() {
         Ok(p) => Arc::new(p),
         Err(e) => {
             if nats_required() {
-                panic!("NATS JetStream reconnect required in CI ({url}): {e}");
+                panic!("NATS JetStream reconnect required in CI: {e}");
             }
             tracing::warn!("Skipping restore reconnect: {e}");
             return;
