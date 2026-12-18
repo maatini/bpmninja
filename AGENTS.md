@@ -10,10 +10,10 @@ Sprache: Deutsch in Kommunikation, Commits, Issues und Dokumentation; Code-Bezei
 | Ebene | Technologie |
 |---|---|
 | Rust | 1.99, Edition 2024 (Tauri-Crate 2021) |
-| Async/HTTP | Tokio 1.52, Axum 0.8 |
-| Parser/Scripting | quick-xml 0.42, Rhai 1.25 |
-| Persistenz | NATS JetStream (async-nats 0.50) |
-| Desktop | Tauri 2.12, React 19, bpmn-js 18, Tailwind 4 |
+| Async/HTTP | Tokio 1.54, Axum 0.8 |
+| Parser/Scripting | quick-xml 0.42, Rhai 1.27 |
+| Persistenz | NATS JetStream (async-nats 0.53) |
+| Desktop | Tauri 2.13, React 19, bpmn-js 18, Tailwind 4 |
 | Qualität | cargo-fuzz, cargo-mutants, Playwright, cargo-deny |
 
 ## Workspace

@@ -4,7 +4,7 @@ Axum-based HTTP REST API server for BPMNinja. Provides 50 operations for process
 
 **Crate path:** `engine-server/`  
 **Source:** `engine-server/src/` (21 files: main.rs, lib.rs, startup.rs, redact.rs, server/ with 14 modules, log_buffer.rs, log_nats.rs, observability.rs)  
-**Tests:** ~56 E2E tests in `engine-server/tests/` (15 files), including upload size limit and `REQUIRE_NATS` readiness
+**Tests:** 110 E2E tests in `engine-server/tests/` (22 files), including upload size limit and `REQUIRE_NATS` readiness
 
 - [responsibility.md](responsibility.md)
 - [dependencies.md](dependencies.md)

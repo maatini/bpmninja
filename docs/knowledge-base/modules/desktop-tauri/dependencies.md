@@ -16,14 +16,14 @@
 | lucide-react | npm | Icons |
 | react-markdown | npm | Markdown rendering (log entries, etc.) |
 | xml-formatter | npm | BPMN XML formatting for display |
-| Tauri 2.10 (src-tauri) | Cargo | Native shell, window management, file dialogs |
+| Tauri 2.13 (src-tauri) | Cargo | Native shell, window management, file dialogs |
 
 ## Inbound
 
 | Caller | How | For |
 |--------|-----|-----|
 | End users | Desktop app window | BPMN modeling, instance tracking, monitoring |
-| CI (GitHub Actions) | Playwright tests | 48 E2E tests |
+| CI (GitHub Actions) | Playwright tests | 52 E2E tests |
 
 ## Architecture Diagram
 
@@ -72,11 +72,12 @@ graph TD
 
 | Package | Version | Purpose |
 |---------|---------|---------|
-| bpmn-js | ^18.16.1 | BPMN 2.0 diagram renderer and editor |
-| bpmn-js-properties-panel | ^5.55.0 | Properties panel for bpmn-js |
-| camunda-bpmn-moddle | ^7.0.1 | Camunda extension elements moddle |
-| react | ^19.2.6 | UI framework |
-| @tauri-apps/api | ^2.10.1 | Tauri frontend API |
-| @tauri-apps/plugin-dialog | ^2.7.1 | File open/save dialogs |
-| @tauri-apps/plugin-fs | ^2.5.1 | Filesystem access |
-| tailwindcss | ^4.3.0 | CSS framework |
+| bpmn-js | ^18.33.1 | BPMN 2.0 diagram renderer and editor |
+| bpmn-js-properties-panel | ^5.65.3 | Properties panel for bpmn-js |
+| camunda-bpmn-moddle | ^8.0.2 | Camunda extension elements moddle |
+| react | ^19.3.1 | UI framework |
+| react-dom | ^19.3.1 | DOM renderer (must match the `react` version exactly) |
+| @tauri-apps/api | 2.13.0 | Tauri frontend API |
+| @tauri-apps/plugin-dialog | 2.9.0 | File open/save dialogs |
+| @tauri-apps/plugin-fs | 2.8.0 | Filesystem access |
+| tailwindcss | ^4.3.3 | CSS framework |

@@ -77,6 +77,6 @@ tracing = { workspace = true }
 dashmap = "6"
 async-trait = "0.1"
 jiff.workspace = true
-uuid = { version = "1", features = ["v4", "serde"] }
-rhai = "1.19"
+uuid = { version = "1.23", features = ["v4", "serde"] }
+rhai = { version = "1.25.1", features = ["serde", "sync"] }
 ```
