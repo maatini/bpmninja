@@ -17,7 +17,7 @@ fuzz_target!(|data: &[u8]| {
     // Parse the cron expression — must not panic
     if let Ok(cron) = input.parse::<croner::Cron>() {
         // If parsing succeeds, find_next_occurrence must also not panic
-        let now = chrono::Utc::now();
+        let now = jiff::Timestamp::now().to_zoned_datetime(jiff::tz::TimeZone::UTC);
         let _ = cron.find_next_occurrence(&now, false);
 
         // Also test is_time_matching — another potential panic source

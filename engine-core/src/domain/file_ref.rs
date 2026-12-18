@@ -25,7 +25,7 @@ impl FileReference {
             filename: filename.to_string(),
             mime_type: mime_type.to_string(),
             size_bytes,
-            uploaded_at: chrono::Utc::now().to_rfc3339(),
+            uploaded_at: crate::WorkflowTimestamp::now().to_rfc3339(),
         }
     }
 

@@ -200,8 +200,7 @@ impl WorkflowEngine {
         let all = self.instances.all().await;
         let total = all.len();
 
-        let mut keys: Vec<(Option<chrono::DateTime<chrono::Utc>>, Uuid)> =
-            Vec::with_capacity(total);
+        let mut keys: Vec<(Option<crate::WorkflowTimestamp>, Uuid)> = Vec::with_capacity(total);
         for (id, lk) in &all {
             let started_at = lk.read().await.started_at;
             keys.push((started_at, *id));

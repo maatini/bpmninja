@@ -23,7 +23,7 @@ NATS requires username/password (local default, **changeable** in compose): user
 
 Connection URLs:
 
-- Inside Compose: `nats://bpmninja:bpmninja@nats:4222` (`engine-server` `NATS_URL`; `async-nats` accepts credentials in the URL)
+- Inside Compose: `nats://bpmninja:bpmninja@nats:4222` (`engine-server` `NATS_URL`; `NatsPersistence` übergibt die Zugangsdaten explizit an den Client)
 - From the host (tests, CLI, desktop on the same machine): `nats://bpmninja:bpmninja@localhost:4222`
 
 Unauthenticated `nats://localhost:4222` will fail against this stack. cobra-nats may still need the same user/pass in its UI if it ignores `NATS_URL`.

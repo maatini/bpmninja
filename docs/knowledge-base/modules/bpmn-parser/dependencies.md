@@ -7,7 +7,7 @@
 | engine-core | Rust crate (direct) | Uses `ProcessDefinition`, `ProcessDefinitionBuilder`, `BpmnElement`, `TimerDefinition`, `SequenceFlow`, `ExecutionListener`, `ListenerEvent`, `MultiInstanceDef`, `EngineError`, `EngineResult` |
 | quick-xml | External crate | XML deserialization (`quick_xml::de::from_str`) |
 | serde | External crate | Deserialize XML elements into Rust structs |
-| chrono | External crate | Parse absolute dates in timer definitions |
+| WorkflowTimestamp | engine-core | Absolute Zeitpunkte in Timer-Definitionen |
 
 ## Inbound
 

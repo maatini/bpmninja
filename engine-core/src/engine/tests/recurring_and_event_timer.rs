@@ -43,7 +43,7 @@ async fn r3_repeating_interval_stops_after_three_fires() {
 
     let mut fires = 0usize;
     loop {
-        let now = chrono::Utc::now();
+        let now = crate::WorkflowTimestamp::now();
         let due: Vec<_> = engine
             .pending_timers
             .iter()

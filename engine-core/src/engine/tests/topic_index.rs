@@ -166,7 +166,7 @@ async fn restore_service_task_updates_topic_index() {
         topic: "restore_topic".into(),
         token_id: uuid::Uuid::new_v4(),
         variables_snapshot: HashMap::new(),
-        created_at: chrono::Utc::now(),
+        created_at: crate::WorkflowTimestamp::now(),
         worker_id: None,
         lock_expiration: None,
         retries: 3,
@@ -184,7 +184,7 @@ async fn fetch_and_lock_applies_per_topic_lock_durations() {
     let engine = WorkflowEngine::new();
     deploy_two_topic_instance(&engine).await;
 
-    let before = chrono::Utc::now();
+    let before = crate::WorkflowTimestamp::now();
     let locked = engine
         .fetch_and_lock_service_tasks_with_durations(
             "w",
@@ -202,19 +202,19 @@ async fn fetch_and_lock_applies_per_topic_lock_durations() {
             .expect("locked task with expiration")
     };
 
-    let a_secs = (expiration("topic_a") - before).num_seconds();
-    let b_secs = (expiration("topic_b") - before).num_seconds();
+    let a_secs = (expiration("topic_a") - before).as_secs();
+    let b_secs = (expiration("topic_b") - before).as_secs();
     assert!((4..=6).contains(&a_secs), "topic_a locked for {a_secs}s");
     assert!((59..=61).contains(&b_secs), "topic_b locked for {b_secs}s");
 }
 
-/// Extreme durations must be clamped instead of panicking in `chrono`.
+/// Extreme durations must be clamped instead of panicking in der Zeitberechnung.
 #[tokio::test]
 async fn fetch_and_lock_clamps_extreme_lock_durations() {
     let engine = WorkflowEngine::new();
     deploy_two_topic_instance(&engine).await;
 
-    let before = chrono::Utc::now();
+    let before = crate::WorkflowTimestamp::now();
     let locked = engine
         .fetch_and_lock_service_tasks_with_durations(
             "w",
@@ -235,8 +235,8 @@ async fn fetch_and_lock_clamps_extreme_lock_durations() {
             .expect("locked task with expiration")
     };
 
-    let a_secs = (expiration("topic_a") - before).num_seconds();
-    let b_secs = (expiration("topic_b") - before).num_seconds();
+    let a_secs = (expiration("topic_a") - before).as_secs();
+    let b_secs = (expiration("topic_b") - before).as_secs();
     assert!(
         (3_598..=3_601).contains(&a_secs),
         "clamped to 1h, got {a_secs}s"

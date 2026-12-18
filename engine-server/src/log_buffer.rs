@@ -22,7 +22,6 @@ use std::sync::{Arc, Mutex};
 
 use tokio::sync::mpsc;
 
-use chrono::Utc;
 use serde::Serialize;
 use tracing::Level;
 use tracing_subscriber::Layer;
@@ -345,7 +344,7 @@ where
         event.record(&mut visitor);
 
         self.push(LogEntry {
-            timestamp: Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Millis, true),
+            timestamp: engine_core::WorkflowTimestamp::now().to_rfc3339_millis(),
             level,
             target,
             message: visitor.message,
@@ -382,7 +381,7 @@ mod tests {
 
     fn entry(level: &str, target: &str, message: &str) -> LogEntry {
         LogEntry {
-            timestamp: Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Millis, true),
+            timestamp: engine_core::WorkflowTimestamp::now().to_rfc3339_millis(),
             level: level.to_string(),
             target: target.to_string(),
             message: message.to_string(),

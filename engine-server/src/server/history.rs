@@ -15,8 +15,8 @@ pub(crate) struct ServerHistoryQuery {
     /// `actor_types` is the legacy desktop parameter name and still accepted.
     #[serde(alias = "actor_types")]
     pub actor_type: Option<String>,
-    pub from: Option<chrono::DateTime<chrono::Utc>>,
-    pub to: Option<chrono::DateTime<chrono::Utc>>,
+    pub from: Option<engine_core::WorkflowTimestamp>,
+    pub to: Option<engine_core::WorkflowTimestamp>,
     pub limit: Option<usize>,
     pub offset: Option<usize>,
 }
@@ -105,8 +105,8 @@ pub(crate) async fn get_instance_history_entry(
 pub(crate) struct CompletedInstancesQuery {
     pub definition_key: Option<String>,
     pub business_key: Option<String>,
-    pub from: Option<chrono::DateTime<chrono::Utc>>,
-    pub to: Option<chrono::DateTime<chrono::Utc>>,
+    pub from: Option<engine_core::WorkflowTimestamp>,
+    pub to: Option<engine_core::WorkflowTimestamp>,
     pub state: Option<String>,
     pub limit: Option<usize>,
     pub offset: Option<usize>,

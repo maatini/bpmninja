@@ -23,9 +23,10 @@ pub use event_subprocess::{EventSubProcess, EventSubProcessTrigger, EventSubscri
 pub use file_ref::FileReference;
 pub use flow::SequenceFlow;
 pub use incident::{Incident, IncidentKind, MAX_INCIDENTS_PER_INSTANCE};
+pub use jiff::SignedDuration;
 pub use listener::{ExecutionListener, ListenerEvent, ScopeEventListener};
 pub use multi_instance::MultiInstanceDef;
-pub use timer::TimerDefinition;
+pub use timer::{TimerDefinition, WorkflowTimestamp};
 pub use token::Token;
 
 #[cfg(test)]

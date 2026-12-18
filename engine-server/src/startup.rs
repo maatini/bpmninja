@@ -327,7 +327,7 @@ mod tests {
             event_subscriptions: Vec::new(),
             event_handler_tokens: HashMap::new(),
             event_scope: false,
-            started_at: Some(chrono::Utc::now()),
+            started_at: Some(engine_core::WorkflowTimestamp::now()),
             completed_at: None,
         }
     }
@@ -353,7 +353,7 @@ mod tests {
             node_id: "User_1".into(),
             assignee: "alice".into(),
             token_id: Uuid::new_v4(),
-            created_at: chrono::Utc::now(),
+            created_at: engine_core::WorkflowTimestamp::now(),
             business_key: Some("startup-restore".into()),
         };
         let service_task = PendingServiceTask {
@@ -365,7 +365,7 @@ mod tests {
             token_id: Uuid::new_v4(),
             business_key: None,
             variables_snapshot: HashMap::new(),
-            created_at: chrono::Utc::now(),
+            created_at: engine_core::WorkflowTimestamp::now(),
             worker_id: None,
             lock_expiration: None,
             retries: 3,
@@ -376,7 +376,8 @@ mod tests {
             id: Uuid::new_v4(),
             instance_id: instance.id,
             node_id: "Timer_1".into(),
-            expires_at: chrono::Utc::now() + chrono::Duration::seconds(60),
+            expires_at: engine_core::WorkflowTimestamp::now()
+                + engine_core::SignedDuration::from_secs(60),
             token_id: Uuid::new_v4(),
             timer_def: None,
             remaining_repetitions: None,

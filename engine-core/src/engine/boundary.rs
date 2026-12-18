@@ -1,4 +1,3 @@
-use chrono::Utc;
 use uuid::Uuid;
 
 use crate::domain::{BpmnElement, ProcessDefinition, Token};
@@ -66,7 +65,7 @@ pub(crate) fn setup_boundary_events(
     }
 
     for (node_id, timer_def) in bounds_timers {
-        let now = Utc::now();
+        let now = crate::WorkflowTimestamp::now();
         let expires_at = timer_def.next_expiry(now).unwrap_or(now);
         let pending = PendingTimer {
             id: Uuid::new_v4(),

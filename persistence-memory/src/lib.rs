@@ -14,7 +14,7 @@ mod tests {
     async fn test_query_history_filters() {
         let p = InMemoryPersistence::new();
         let inst_id = uuid::Uuid::new_v4();
-        let now = chrono::Utc::now();
+        let now = engine_core::WorkflowTimestamp::now();
 
         let make_entry = |event_type, actor_type, node: &str, ts| HistoryEntry {
             id: uuid::Uuid::new_v4(),
@@ -37,13 +37,13 @@ mod tests {
             HistoryEventType::InstanceStarted,
             ActorType::Engine,
             "start",
-            now - chrono::Duration::hours(2),
+            now - engine_core::SignedDuration::from_hours(2),
         );
         let e2 = make_entry(
             HistoryEventType::TaskCompleted,
             ActorType::User,
             "task1",
-            now - chrono::Duration::hours(1),
+            now - engine_core::SignedDuration::from_hours(1),
         );
         let e3 = make_entry(
             HistoryEventType::InstanceCompleted,

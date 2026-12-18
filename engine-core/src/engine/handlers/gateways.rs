@@ -2,7 +2,6 @@ use crate::domain::{BpmnElement, ProcessDefinition, Token};
 use crate::domain::{EngineError, EngineResult};
 use crate::engine::WorkflowEngine;
 use crate::runtime::{NextAction, PendingMessageCatch, PendingSignalCatch, PendingTimer};
-use chrono::Utc;
 use std::sync::Arc;
 use uuid::Uuid;
 
@@ -143,7 +142,7 @@ impl WorkflowEngine {
             if let Some(target_element) = def_clone.get_node(&target_node) {
                 match target_element {
                     BpmnElement::TimerCatchEvent(timer_def) => {
-                        let now = Utc::now();
+                        let now = crate::WorkflowTimestamp::now();
                         let expires_at = timer_def.next_expiry(now).unwrap_or(now);
                         let pending = PendingTimer {
                             id: Uuid::new_v4(),

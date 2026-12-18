@@ -37,6 +37,15 @@ die Versionierung [Semantic Versioning](https://semver.org/lang/de/).
 
 ### Geändert
 
+- **Rust-API-Bruch für die nächste Minor-Version**. Öffentliche Zeitfelder
+  verwenden `engine_core::WorkflowTimestamp` statt `chrono::DateTime<Utc>`.
+  Rust-Clients können RFC-3339-Werte über `parse::<WorkflowTimestamp>()`
+  einlesen. HTTP und JetStream behalten UTC-Strings mit bis zu neun
+  Nachkommastellen. Vor dem Upgrade Altbestände auf Schaltsekunden und
+  erweiterte Jahreszahlen prüfen. Solche Zeitstempel werden abgelehnt.
+- Timer verwenden Jiff und Croner 5 in UTC. NATS nutzt explizite Anmeldung
+  per Benutzer und Passwort oder Token. Details stehen in [SECURITY.md](SECURITY.md).
+
 - **Breaking:** Der Deploy lehnt BPMN-Elemente ab, deren Ausführung die Engine nicht
   kennt, statt sie still zu verwerfen oder auf ein schwächeres Element abzubilden.
   `InvalidDefinition` nennt Typ, Id und Zeile **aller** Treffer im deployten Prozess.

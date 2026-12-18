@@ -14,7 +14,6 @@ use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::Duration;
 
-use chrono::Utc;
 use serde_json::Value;
 use tokio::sync::{OwnedSemaphorePermit, Semaphore};
 use tokio::task::AbortHandle;
@@ -548,7 +547,7 @@ impl WorkflowEngine {
     }
 
     fn next_in_process_wait(&self, topics: &[String]) -> Duration {
-        let now = Utc::now();
+        let now = crate::WorkflowTimestamp::now();
         let mut soonest: Option<Duration> = None;
         for topic in topics {
             let ids: Vec<Uuid> = {
@@ -573,7 +572,7 @@ impl WorkflowEngine {
                 if expiration <= now {
                     continue;
                 }
-                let Ok(wait) = (expiration - now).to_std() else {
+                let Ok(wait) = Duration::try_from(expiration - now) else {
                     continue;
                 };
                 let wait = wait + Duration::from_millis(5);

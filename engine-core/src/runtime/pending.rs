@@ -1,5 +1,4 @@
 use crate::domain::TimerDefinition;
-use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::HashMap;
@@ -14,7 +13,7 @@ pub struct PendingUserTask {
     pub assignee: String,
     /// Reference to the token stored in ProcessInstance.tokens
     pub token_id: Uuid,
-    pub created_at: DateTime<Utc>,
+    pub created_at: crate::WorkflowTimestamp,
     #[serde(default)]
     pub business_key: Option<String>,
 }
@@ -38,11 +37,11 @@ pub struct PendingServiceTask {
     /// Snapshot of variables at task creation (for worker fetch-and-lock API).
     /// This is a read-only copy; the authoritative variables live in instance.tokens.
     pub variables_snapshot: HashMap<String, Value>,
-    pub created_at: DateTime<Utc>,
+    pub created_at: crate::WorkflowTimestamp,
     /// The worker that currently holds the lock (None = unlocked).
     pub worker_id: Option<String>,
     /// When the lock expires (None = not locked).
-    pub lock_expiration: Option<DateTime<Utc>>,
+    pub lock_expiration: Option<crate::WorkflowTimestamp>,
     /// Remaining retries before an incident is created.
     pub retries: i32,
     /// Error message from the last failure.
@@ -60,7 +59,7 @@ pub struct PendingTimer {
     pub id: Uuid,
     pub instance_id: Uuid,
     pub node_id: String,
-    pub expires_at: DateTime<Utc>,
+    pub expires_at: crate::WorkflowTimestamp,
     /// Reference to the token stored in ProcessInstance.tokens
     pub token_id: Uuid,
     /// Original timer definition — needed for recurring timers to

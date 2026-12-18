@@ -4,7 +4,6 @@ use crate::engine::WorkflowEngine;
 use crate::engine::boundary::setup_boundary_events;
 use crate::engine::executor::resolve_next_target;
 use crate::runtime::{MultiInstanceProgress, NextAction, PendingServiceTask, PendingUserTask};
-use chrono::Utc;
 use serde_json::Value;
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -106,7 +105,7 @@ impl WorkflowEngine {
             node_id: current_id.to_string(),
             assignee: assignee.clone(),
             token_id: token.id,
-            created_at: Utc::now(),
+            created_at: crate::WorkflowTimestamp::now(),
             business_key: if inst.business_key.is_empty() {
                 None
             } else {
@@ -291,7 +290,7 @@ impl WorkflowEngine {
                         topic: topic.to_string(),
                         token_id: token.id,
                         variables_snapshot,
-                        created_at: Utc::now(),
+                        created_at: crate::WorkflowTimestamp::now(),
                         worker_id: None,
                         lock_expiration: None,
                         retries: 3,
@@ -353,7 +352,7 @@ impl WorkflowEngine {
                         topic: topic.to_string(),
                         token_id: token.id,
                         variables_snapshot,
-                        created_at: Utc::now(),
+                        created_at: crate::WorkflowTimestamp::now(),
                         worker_id: None,
                         lock_expiration: None,
                         retries: 3,
@@ -418,7 +417,7 @@ impl WorkflowEngine {
             topic: topic.to_string(),
             token_id: token.id,
             variables_snapshot: token.variables.clone(),
-            created_at: Utc::now(),
+            created_at: crate::WorkflowTimestamp::now(),
             worker_id: None,
             lock_expiration: None,
             retries: 3,

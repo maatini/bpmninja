@@ -3,7 +3,6 @@ use crate::runtime::{
     PendingConditionalCatch, PendingMessageCatch, PendingServiceTask, PendingSignalCatch,
     PendingTimer, PendingUserTask,
 };
-use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::HashMap;
@@ -195,10 +194,10 @@ pub struct ProcessInstance {
     pub outstanding_calls: HashMap<Uuid, OutstandingCall>,
     /// Timestamp when this instance was started.
     #[serde(default)]
-    pub started_at: Option<DateTime<Utc>>,
+    pub started_at: Option<crate::WorkflowTimestamp>,
     /// Timestamp when this instance reached a terminal state.
     #[serde(default)]
-    pub completed_at: Option<DateTime<Utc>>,
+    pub completed_at: Option<crate::WorkflowTimestamp>,
     /// Offene und aufgelöste Incidents dieser Instanz (begrenzt).
     #[serde(default)]
     pub incidents: Vec<Incident>,
@@ -262,7 +261,7 @@ impl ProcessInstance {
         message: impl Into<String>,
         details: Option<String>,
     ) -> Uuid {
-        let now = Utc::now();
+        let now = crate::WorkflowTimestamp::now();
         let message = message.into();
 
         if let Some(existing) = self.incidents.iter_mut().find(|incident| {
@@ -356,6 +355,98 @@ mod tests {
             event_handler_tokens: HashMap::new(),
             event_scope: false,
         }
+    }
+
+    #[test]
+    fn restore_legacy_workflow_timestamps() {
+        // Referenzdaten der Engine 0.7.25 vor der Zeitmigration.
+        let original = json!([
+          {
+            "id": "92180bcd-4867-4cee-aacd-bb92174b5604",
+            "definition_key": "3f48e76c-323b-4b37-9b50-5917a0274be0",
+            "business_key": "test",
+            "parent_instance_id": null,
+            "state": "Running",
+            "current_node": "start",
+            "audit_log": [],
+            "variables": {},
+            "tokens": {
+              "46f4ccb0-eff0-4cbb-ab58-c042bfed0a4d": {
+                "id": "46f4ccb0-eff0-4cbb-ab58-c042bfed0a4d",
+                "current_node": "start",
+                "variables": {},
+                "is_merged": false
+              }
+            },
+            "active_tokens": [],
+            "join_barriers": {},
+            "multi_instance_state": {},
+            "compensation_log": [],
+            "outstanding_calls": {},
+            "started_at": "1969-12-31T23:59:59.120Z",
+            "completed_at": null,
+            "incidents": [
+              {
+                "id": "8dfe7bf4-a70f-46a1-947c-f1becce9f1b3",
+                "kind": "timer",
+                "node_id": null,
+                "task_id": null,
+                "message": "test",
+                "details": null,
+                "created_at": "2026-12-18T18:55:08.814134Z",
+                "last_seen_at": "2026-12-18T18:55:08.814134Z",
+                "occurrences": 1,
+                "resolved_at": null,
+                "resolved_by": null
+              }
+            ],
+            "event_subscriptions": [],
+            "event_handler_tokens": {},
+            "event_scope": false
+          },
+          {
+            "id": "fbd7c1e6-49dd-4412-89a3-971ad48ec543",
+            "instance_id": "92180bcd-4867-4cee-aacd-bb92174b5604",
+            "node_id": "timer",
+            "expires_at": "2024-02-29T12:00:00.123456789Z",
+            "token_id": "46f4ccb0-eff0-4cbb-ab58-c042bfed0a4d",
+            "timer_def": null,
+            "remaining_repetitions": null
+          },
+          {
+            "task_id": "2ad56467-3b93-43a3-9e9e-d255bfb3d1e8",
+            "instance_id": "92180bcd-4867-4cee-aacd-bb92174b5604",
+            "node_id": "task",
+            "assignee": "test",
+            "token_id": "46f4ccb0-eff0-4cbb-ab58-c042bfed0a4d",
+            "created_at": "2026-12-18T18:55:08.814640Z",
+            "business_key": null
+          },
+          {
+            "id": "998a003f-b956-4657-842c-5902cb658fe8",
+            "instance_id": "92180bcd-4867-4cee-aacd-bb92174b5604",
+            "timestamp": "2026-12-18T18:55:08.814656Z",
+            "event_type": "InstanceStarted",
+            "node_id": null,
+            "description": "test",
+            "actor_type": "Engine",
+            "actor_id": null,
+            "diff": null,
+            "context": {},
+            "metadata": null,
+            "definition_version": null,
+            "is_snapshot": false,
+            "full_state_snapshot": null
+          }
+        ]);
+        let restored: (
+            ProcessInstance,
+            PendingTimer,
+            PendingUserTask,
+            crate::HistoryEntry,
+        ) = serde_json::from_value(original.clone()).unwrap();
+        assert!(restored.0.tokens.contains_key(&restored.1.token_id));
+        assert_eq!(serde_json::to_value(restored).unwrap(), original);
     }
 
     #[test]
@@ -548,7 +639,7 @@ mod tests {
             "boom".to_string(),
             None,
         );
-        inst.incidents[0].resolved_at = Some(Utc::now());
+        inst.incidents[0].resolved_at = Some(crate::WorkflowTimestamp::now());
 
         let new_id = inst.push_or_touch_incident(
             IncidentKind::Timer,
@@ -586,7 +677,7 @@ mod tests {
         // Alle bestehenden auflösen, dann neue offene Incidents anlegen:
         // beim Trimmen müssen aufgelöste zuerst weichen.
         for incident in &mut inst.incidents {
-            incident.resolved_at = Some(Utc::now());
+            incident.resolved_at = Some(crate::WorkflowTimestamp::now());
         }
         for i in 0..5 {
             inst.push_or_touch_incident(

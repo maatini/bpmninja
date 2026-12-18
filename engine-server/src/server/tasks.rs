@@ -71,8 +71,8 @@ const LONG_POLL_FALLBACK_TICK: std::time::Duration = std::time::Duration::from_m
 
 /// Validates a fetch-and-lock request and returns `(topic, lock seconds)` pairs.
 ///
-/// Out-of-range values would otherwise reach `engine-core` (or `chrono`) and
-/// either lock tasks for months or panic on extreme `TimeDelta`s.
+/// Out-of-range values would otherwise reach `engine-core` and
+/// either lock tasks for months or panic on extreme `SignedDuration`s.
 fn validated_topics(payload: &FetchAndLockRequest) -> Result<Vec<(String, i64)>, AppError> {
     if payload.topics.is_empty() {
         return Err(AppError::BadRequest(

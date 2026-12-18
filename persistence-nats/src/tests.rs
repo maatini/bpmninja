@@ -376,7 +376,7 @@ async fn test_definition_instance_restore_roundtrip() {
         event_subscriptions: Vec::new(),
         event_handler_tokens: HashMap::new(),
         event_scope: false,
-        started_at: Some(chrono::Utc::now()),
+        started_at: Some(engine_core::WorkflowTimestamp::now()),
         completed_at: None,
     };
 
@@ -447,7 +447,7 @@ async fn test_user_task_restore_roundtrip() {
         node_id: "Task_1".into(),
         assignee: "alice".into(),
         token_id: Uuid::new_v4(),
-        created_at: chrono::Utc::now(),
+        created_at: engine_core::WorkflowTimestamp::now(),
         business_key: Some("order-42".into()),
     };
 
@@ -604,7 +604,7 @@ async fn test_service_task_timer_and_message_catch_roundtrip() {
         token_id,
         business_key: Some("order-7".into()),
         variables_snapshot: HashMap::from([("amount".into(), serde_json::json!(42))]),
-        created_at: chrono::Utc::now(),
+        created_at: engine_core::WorkflowTimestamp::now(),
         worker_id: Some("worker-a".into()),
         lock_expiration: None,
         retries: 3,
@@ -637,7 +637,8 @@ async fn test_service_task_timer_and_message_catch_roundtrip() {
         id: Uuid::new_v4(),
         instance_id,
         node_id: "Timer_1".into(),
-        expires_at: chrono::Utc::now() + chrono::Duration::seconds(60),
+        expires_at: engine_core::WorkflowTimestamp::now()
+            + engine_core::SignedDuration::from_secs(60),
         token_id,
         timer_def: None,
         remaining_repetitions: Some(2),
@@ -742,7 +743,7 @@ async fn test_completed_instance_archive_and_query() {
         None => return,
     };
 
-    let completed_at = chrono::Utc::now();
+    let completed_at = engine_core::WorkflowTimestamp::now();
     let instance = ProcessInstance {
         id: Uuid::new_v4(),
         definition_key: Uuid::new_v4(),
@@ -762,7 +763,7 @@ async fn test_completed_instance_archive_and_query() {
         event_subscriptions: Vec::new(),
         event_handler_tokens: HashMap::new(),
         event_scope: false,
-        started_at: Some(completed_at - chrono::Duration::seconds(5)),
+        started_at: Some(completed_at - engine_core::SignedDuration::from_secs(5)),
         completed_at: Some(completed_at),
     };
 
@@ -1012,7 +1013,7 @@ async fn test_handles_are_cached_and_still_write() {
         event_subscriptions: Vec::new(),
         event_handler_tokens: HashMap::new(),
         event_scope: false,
-        started_at: Some(chrono::Utc::now()),
+        started_at: Some(engine_core::WorkflowTimestamp::now()),
         completed_at: None,
     };
 
