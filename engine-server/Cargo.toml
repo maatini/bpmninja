@@ -17,7 +17,7 @@ model-check = ["dep:rust_bpmn_analyzer", "dep:quick-xml"]
 # lives in `core/` and Cargo resolves it by name.
 rust_bpmn_analyzer = { git = "https://github.com/timKraeuter/rust_bpmn_analyzer", rev = "3d3eede32409d70e6818d8344d480de8d76a6d8b", optional = true }
 # Same major as bpmn-parser. Expands self-closing tags the analyzer drops.
-quick-xml = { version = "0.42", optional = true }
+quick-xml = { version = "0.43", optional = true }
 axum = { version = "0.8", features = ["multipart", "tokio"] }
 tokio = { workspace = true }
 serde = { workspace = true }
